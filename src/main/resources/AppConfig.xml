@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+         http://www.springframework.org/schema/aop   http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+    <!-- ====== ENTIDADES ====== -->
+    <bean id="perro" class="edu.cibertec.entity.Perro"/>
+    <bean id="gato"  class="edu.cibertec.entity.Gato"/>
+
+    <!-- ====== REPOSITORY ====== -->
+    <bean id="animalRepository" class="edu.cibertec.repository.impl.AnimalRepositoryImpl">
+        <constructor-arg ref="perro"/>
+    </bean>
+
+    <!-- ====== SERVICE ====== -->
+    <bean id="animalService" class="edu.cibertec.service.AnimalServiceImpl">
+        <constructor-arg ref="animalRepository"/>
+    </bean>
+
+    <!-- ====== ASPECT ====== -->
+    <bean id="auditoriaSonidoAspect" class="edu.cibertec.aspects.AuditoriaSonidoAspect"/>
+
+    <aop:config>
+        <aop:pointcut id="cuandoAnimalEmiteSonido"
+            expression="execution(* edu.cibertec.entity..*.emitirSonido(..))"/>
+        <aop:aspect ref="auditoriaSonidoAspect">
+            <aop:before method="antesDeEmitir" pointcut-ref="cuandoAnimalEmiteSonido"/>
+            <aop:after-returning method="despuesDeEmitir"
+                                 pointcut-ref="cuandoAnimalEmiteSonido"
+                                 returning="ret"/>
+            <aop:after-throwing method="errorAlEmitir"
+                                pointcut-ref="cuandoAnimalEmiteSonido"
+                                throwing="ex"/>
+        </aop:aspect>
+    </aop:config>
+
+</beans>
